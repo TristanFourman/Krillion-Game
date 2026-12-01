@@ -1,0 +1,3 @@
+# Krillion project context
+
+Read AGENTS.md first. React/Vite client plus persistent Node/Socket.IO server. Shared prompt bank and answer matching live in shared/prompts.js. Current milestone is the playable foundation and Puffer Party room flow. Planned: richer curated answer bank (40–60+ answers per prompt), persistence for streaks/stats, reconnect support, rate limits, automated tests, and production deployment.
