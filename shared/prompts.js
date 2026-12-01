@@ -1,0 +1,27 @@
+export const TIERS=[
+{id:"plankton",name:"Plankton",points:10,emoji:"⬜",color:"#91aaa7"},
+{id:"too-clever",name:"Too Clever",points:15,emoji:"🟨",color:"#e8b65d"},
+{id:"schooler",name:"Schooler",points:30,emoji:"🟦",color:"#63b9e8"},
+{id:"rare",name:"Rare",points:60,emoji:"🟪",color:"#ad87e8"},
+{id:"deep-cut",name:"Deep Cut",points:85,emoji:"🟥",color:"#e879b5"},
+{id:"one-in-a-krillion",name:"One in a Krillion",points:100,emoji:"👑",color:"#f3d36b"}];
+export const PROMPTS=[
+{id:"animals",question:"Name an animal that can survive in extreme cold.",answers:[["polar bear","arctic fox","penguin","seal"],["ice bear","snow dog"],["wood frog","tardigrade","emperor penguin"],["woolly bear caterpillar","yeti crab"],["antarctic midge","greenland shark"],["water bear","antarctic krill"]]},
+{id:"space",question:"Name something found in space.",answers:[["star","planet","moon","asteroid"],["space rock","shooting star"],["magnetar","pulsar","quasar"],["rogue planet","brown dwarf"],["bootes void","einstein ring"],["herbig haro object","fast radio burst"]]},
+{id:"ocean",question:"Name a creature that lives in the deep ocean.",answers:[["shark","fish","squid"],["sea monster","angler fish"],["vampire squid","gulper eel","blobfish"],["barreleye","dumpling octopus"],["faceless cusk","snailfish"],["hoff crab","dumbo octopus"]]},
+{id:"inventions",question:"Name an invention that changed everyday life.",answers:[["phone","car","light bulb"],["talking box","horseless carriage"],["sewing machine","refrigerator","printing press"],["barcode scanner","microwave oven"],["jacquard loom","bessemer converter"],["voltaic pile","antikythera mechanism"]]},
+{id:"foods",question:"Name a food commonly eaten for breakfast.",answers:[["eggs","toast","cereal","pancakes"],["morning pizza","breakfast taco"],["shakshuka","congee","arepa"],["kaya toast","menemen"],["karelian pasty","ful medames"],["balaleet","farsu magru"]]},
+{id:"weather",question:"Name a type of weather event.",answers:[["rain","snow","storm"],["sky water","whiteout"],["derecho","hailstorm","sleet"],["thundersnow","microburst"],["virga","firenado"],["sprites lightning","st elmos fire"]]},
+{id:"machines",question:"Name a machine that uses gears.",answers:[["car","clock","bicycle"],["gearbox","wind up toy"],["differential","planetary gearbox"],["epicyclic gear train","watch escapement"],["malta cross mechanism","harmonic drive"],["antikythera mechanism","orrery"]]},
+{id:"plants",question:"Name a plant that can live in a desert.",answers:[["cactus","aloe","palm"],["prickly pear","desert grass"],["welwitschia","creosote bush"],["resurrection plant","ocotillo"],["hydnora africana","welwitschia mirabilis"],["adenium obesum","lithops julii"]]},
+{id:"materials",question:"Name a material used to build things.",answers:[["wood","steel","concrete"],["plastic","glass"],["titanium","carbon fiber","fiberglass"],["inconel","kevlar"],["aerogel","metallic glass"],["pyrolytic graphite","bulk metallic glass"]]},
+{id:"transport",question:"Name a way people travel.",answers:[["car","bus","train","plane"],["people mover","ride share"],["funicular","monorail","hydrofoil"],["ekranoplan","tuk tuk"],["schienenzeppelin","gyropter"],["aerotrain","paravane"]]},
+{id:"sounds",question:"Name something that makes a repetitive sound.",answers:[["clock","alarm","fan"],["dripping tap","snoring"],["metronome","cicada","woodpecker"],["waterphone","jaw harp"],["singing bowl","bullroarer"],["aeolian harp","hydraulophone"]]},
+{id:"earth",question:"Name a geological feature.",answers:[["mountain","cave","river"],["rock arch","sinkhole"],["caldera","fjord","drumlin"],["maar","yardang"],["turlough","pingo"],["hyaloclastite ridge","pseudocrater"]]},
+{id:"tools",question:"Name a tool used in a workshop.",answers:[["hammer","saw","wrench"],["vice grips","power driver"],["caliper","scriber","torque wrench"],["planishing hammer","surface plate"],["gauge block","trammel points"],["autocollimator","optical flat"]]},
+{id:"creatures",question:"Name an animal that changes its appearance.",answers:[["chameleon","octopus","frog"],["mimic octopus","leaf insect"],["cuttlefish","peacock flounder"],["leaf tailed gecko","orchid mantis"],["glasswing butterfly","mimic poison frog"],["thaumoctopus mimicus","metasepia pfefferi"]]}
+];
+export function normalizeAnswer(v=""){return String(v).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\b(a|an|the)\b/g," ").replace(/\s+/g," ").trim()}
+function editDistance(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q}}return d[b.length]}
+export function matchAnswer(prompt,guess){const n=normalizeAnswer(guess);if(!n)return null;for(let t=0;t<6;t++){const hit=prompt.answers[t].find(a=>normalizeAnswer(a)===n);if(hit)return{canonical:hit,tier:t,points:TIERS[t].points}}if(n.length>=5){for(let t=0;t<6;t++){const hit=prompt.answers[t].find(a=>{const x=normalizeAnswer(a);return x.length>=5&&editDistance(x,n)<=1});if(hit)return{canonical:hit,tier:t,points:TIERS[t].points,typo:true}}}return null}
+export function dailyPrompts(date=new Date()){const day=date.toISOString().slice(0,10);let seed=0;for(const c of day)seed=(seed*31+c.charCodeAt(0))>>>0;const pool=[...PROMPTS],out=[];while(out.length<7){seed=(seed*1664525+1013904223)>>>0;out.push(pool.splice(seed%pool.length,1)[0])}return out}
