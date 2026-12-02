@@ -1,4 +1,5 @@
 services:
+  # Multiplayer Socket.IO server
   - type: web
     name: krillion-game-server
     runtime: node
@@ -11,3 +12,17 @@ services:
         value: production
       - key: CLIENT_ORIGIN
         sync: false
+
+  # Public game website (Vite frontend)
+  - type: web
+    name: krillion-game
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./client/dist
+    envVars:
+      - key: VITE_SERVER_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
