@@ -4,7 +4,8 @@ export default function App(){
 const[mode,M]=useState("home"),[name,N]=useState(localStorage.getItem("krill-name")||"Diver"),[round,R]=useState(0),[guess,G]=useState(""),[hit,H]=useState(null),[score,S]=useState(0),[notice,Q]=useState(""),[seconds,T]=useState(25),[room,C]=useState(null),[code,K]=useState(""),[feed,F]=useState([]);
 const prompts=useMemo(()=>dailyPrompts(),[]),prompt=prompts[round];
 useEffect(()=>{const a=r=>C(r),b=t=>T(t),c=e=>F(old=>[e,...old].slice(0,5)),d=e=>Q((e.player||"A diver")+" ran out of air");socket.on("room:update",a);socket.on("timer:tick",b);socket.on("answer:accepted",c);socket.on("fuse:burst",d);return()=>{socket.off("room:update",a);socket.off("timer:tick",b);socket.off("answer:accepted",c);socket.off("fuse:burst",d)}},[]);
-useEffect(()=>{if(mode!=="solo"||hit)return;T(25);const id=setInterval(()=>T(v=>Math.max(0,v-1)),1000);return()=>clearInterval(id)},[mode,round,hit]);\nuseEffect(()=>{if(mode==="solo"&&seconds===0&&!hit)H({canonical:"Time expired",tier:-1,points:0})},[seconds,mode,hit]);
+useEffect(()=>{if(mode!=="solo"||hit)return;T(25);const id=setInterval(()=>T(v=>Math.max(0,v-1)),1000);return()=>clearInterval(id)},[mode,round,hit]);
+useEffect(()=>{if(mode==="solo"&&seconds===0&&!hit)H({canonical:"Time expired",tier:-1,points:0})},[seconds,mode,hit]);
 function solo(){R(0);S(0);H(null);G("");M("solo")}
 function submit(e){e.preventDefault();if(hit||seconds===0||!guess.trim())return;const h=matchAnswer(prompt,guess);if(!h){Q("Not accepted — try another answer.");setTimeout(()=>Q(""),1600);return}H(h);S(v=>v+h.points);G("")}
 function next(){if(round===6)M("finish");else{R(v=>v+1);H(null);G("")}}
